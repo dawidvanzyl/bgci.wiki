@@ -80,7 +80,7 @@ The Bruno collection has its own env file, `bruno/.env`. See [Development](Devel
 
 ## Configuration keys
 
-The API and the jobs service read these keys. In Docker, the compose files set them from the variables above. A key marked "QA stack only" is set only by the `qa` profile. The API reads the keys of the API, and the jobs service reads the keys of the jobs service.
+The API and the jobs service read these keys. In Docker, the compose files set them from the variables above. A key marked "QA stack only" is set only by the `qa` profile. The "Read by" column names the service that reads each key.
 
 | Key | Meaning | Default | Read by |
 |---|---|---|---|
@@ -139,7 +139,7 @@ environment:
 }
 ```
 
-`appsettings.Development.json` (local development). This file is not in the repository. Create it yourself:
+`appsettings.Development.json` (local development). This file is not in the repository. Create it yourself. The example shows only the `Database` section. The API also needs the `JobsDatabase` keys in the same file (see [Development](Development)):
 
 ```json
 {

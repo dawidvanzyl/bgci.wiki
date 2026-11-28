@@ -22,11 +22,11 @@ Docker Compose gives variables set in your shell priority over `--env-file`. If 
 
 ## A stale latest image
 
-Every image in the compose file uses a `:latest` tag. `docker compose up -d` does not fetch a newer `:latest` when a local copy exists. Run `docker compose pull` before `docker compose up -d`. See the upgrade notes in [Installation](Installation).
+The Box Dragon app images (`bgci-api` and `bgci-jobs`) use a `:latest` tag. `docker compose up -d` does not fetch a newer `:latest` when a local copy exists. Run `docker compose pull` before `docker compose up -d`. See the upgrade notes in [Installation](Installation).
 
 ## Reading a live test failure
 
-The message reads `BGG live write failed at step '{step}': {kind}`. The step is `login`, `add`, `collection item id lookup`, `remove` or `cleanup`. The kind is one of these.
+The message reads `BGG live write failed at step '{step}': {kind}. {detail}`. The step is `login`, `add`, `collection item id lookup`, `remove` or `cleanup`. The kind is one of these.
 
 | Kind | Meaning |
 |---|---|

@@ -76,6 +76,14 @@ The repository has the file `docker-compose.prod.yml`. It runs the same stack fr
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 ```
 
+To fetch newer `:latest` images, run the pull with the same flags:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod pull
+```
+
+Do not run a plain `docker compose pull` in the repository. It reads `docker-compose.yml`, which is the dev and QA stack, and does not pull the prod API and jobs images.
+
 Each release attaches `docker-compose.prod.yml` as `docker-compose.yml` and `.env.prod.example` as `env.example`.
 
 ## Data persistence
@@ -87,6 +95,8 @@ docker compose down -v
 ```
 
 ## Upgrade notes
+
+The steps below use the release files, where the prod compose file is `docker-compose.yml` and the env file is `.env`. If you run the prod stack from the repository, add `-f docker-compose.prod.yml --env-file .env.prod` to every `docker compose` command, and edit `.env.prod` in place of `.env`. See [Run the prod stack from the repository](#run-the-prod-stack-from-the-repository).
 
 ### Upgrading from 1.x
 

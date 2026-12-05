@@ -16,7 +16,7 @@ Box Dragon lets you:
 - **Filter.** Search and filter your collection by name, category or mechanic.
 - **Switch view modes.** Choose from five display modes (large, medium, small, list, details). The choice persists across sessions.
 - **Sort your collection.** Sort on many levels by name, year, rating, player count or play time. The sort persists across sessions.
-- **Sync with BGG.** BGG is the source of truth for your owned games. Box Dragon syncs your collection on start and every 6 hours, including owned expansions. When you add or remove a game in the web UI, Box Dragon writes the change back to BGG. When a BGG username is configured, a manual **Sync BGG** button is in the header.
+- **Sync with BGG.** BGG is the source of truth for your owned games. Box Dragon syncs your collection once a day, including owned expansions, and refreshes the stored details of your BGG games. When you add or remove a game in the web UI, Box Dragon writes the change back to BGG. When a BGG username is configured, a manual **Sync BGG** button is in the header.
 - **Track expansions.** Each game has an Expansions tab. There you add owned expansions from a BGG list of known expansions, from a BGG search, or by hand. Expansion count badges show on the game cards. The main grid hides expansions, and they show only inside their parent game.
 - **Detect BGG availability.** Box Dragon checks all the time whether BGG is reachable. If BGG is unavailable, Box Dragon disables the BGG features and shows a status banner. Your collection continues to load from the local database. When BGG is back, all features return without a page refresh.
 
@@ -24,7 +24,11 @@ Box Dragon lets you:
 
 A game that came from BGG shows an **Info** button in place of Edit. The button opens a read-only modal with all game details and a direct link to the BGG page of the game.
 
-When `BGG_USERNAME` is configured, a **Sync BGG** button shows in the header. The button starts an immediate differential sync against your BGG collection. It uses the same logic as the automatic background sync. The background sync still runs on start and every 6 hours.
+When `BGG_USERNAME` is configured, a **Sync BGG** button shows in the header. The button queues a differential sync against your BGG collection. It is the same job that runs daily in the jobs service.
+
+### Sync status and history
+
+A status button in the header shows the last collection sync. It opens a panel with the last sync, the last refresh and the recent errors. A game that came from BGG shows its rating count, and its Info view has a **History** tab with the changes of its rating, weight, rating count and rank.
 
 ## Pages
 

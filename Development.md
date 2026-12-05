@@ -39,7 +39,7 @@ dotnet run
 
 The API starts on `http://localhost:5074` by default. Start the dev database first (see "Dev stack" above; start only `bgci-dev-db`). Keep your settings in your local `src/Api/appsettings.Development.json`. That file is git-ignored, so each developer keeps their own copy. Point the API at the collection database in the `Database` section with `Database:Host=localhost`, `Database:Port=15202` (`DEV_DB_PORT`), `Database:Name=bgci`, `Database:User=bgci` and `Database:Password=bgci`, the values in `.env.dev.example`. The API also needs the jobs database. Set `JobsDatabase:Host`, `JobsDatabase:Port`, `JobsDatabase:Name`, `JobsDatabase:User` and `JobsDatabase:Password` in the same file (the `JOBS_DB_*` values in `.env.dev.example`).
 
-The API queues BGG collection writes and does not send them. The jobs service sends them, and it reads `Bgg:Username`, `Bgg:Password` and `Bgg:BearerToken`. The API reads `Bgg:Username` and `Bgg:BearerToken` for search and sync. See [Environment variables](Environment-variables) for the configuration keys.
+The API queues BGG collection writes and does not send them. The jobs service sends them, and it reads `Bgg:Username`, `Bgg:Password` and `Bgg:BearerToken`. The API reads `Bgg:Username` and `Bgg:BearerToken` for search and to offer the sync. The jobs service runs the sync and the refresh. See [Environment variables](Environment-variables) for the configuration keys.
 
 ### Frontend
 

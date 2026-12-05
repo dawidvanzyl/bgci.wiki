@@ -10,7 +10,7 @@ Box Dragon checks all the time whether BGG is reachable. When BGG is unavailable
 - A status banner shows.
 - The collection still loads from the local PostgreSQL database.
 
-You do not need to do anything. Box Dragon polls BGG every 2 minutes while it is down. When BGG is back, all features re-enable without a page refresh, and an immediate sync catches up any missed change. See [Architecture](Architecture).
+You do not need to do anything. Box Dragon polls BGG every 2 minutes while it is down. When BGG is back, all features re-enable without a page refresh, and the jobs service retries a sync or refresh run that stopped. If its retries are used up, the next scheduled run catches up. You can also click **Sync BGG**. See [Architecture](Architecture).
 
 ## Cloudflare challenge
 

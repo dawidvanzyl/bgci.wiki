@@ -23,8 +23,8 @@ The backend follows **Domain-Driven Design** with two bounded contexts:
 
 ## Services
 
-- **API.** An ASP.NET Core Web API. It also serves the built web UI. It reads from BGG for search and sync. It queues the BGG collection writes and does not send them.
-- **Jobs service.** A second .NET host. It runs Hangfire, runs the BGG collection writes and serves the jobs dashboard. The API only queues the jobs. The jobs service reads `Bgg:Username`, `Bgg:Password` and `Bgg:BearerToken`. The API reads `Bgg:Username` and `Bgg:BearerToken`.
+- **API.** An ASP.NET Core Web API. It also serves the built web UI. It reads from BGG for search. It queues the BGG collection writes and the manual sync, and does not run them.
+- **Jobs service.** A second .NET host. It runs Hangfire, runs the BGG collection writes, the collection sync and the refresh, and serves the jobs dashboard. The jobs service reads `Bgg:Username`, `Bgg:Password` and `Bgg:BearerToken`. The API reads `Bgg:Username` and `Bgg:BearerToken`.
 
 ## Databases
 
@@ -59,12 +59,17 @@ A dedicated lightweight background service monitors BGG reachability at runtime:
 - It polls every **2 minutes** while BGG is unavailable. This finds a recovery fast.
 - It polls every **15 minutes** while BGG is available. This keeps the load low.
 - When BGG becomes unavailable, BGG search is disabled, the sync button is disabled, the "View on BGG" badge links are deactivated, and a status banner shows.
-- When BGG is restored, all features re-enable without a page refresh. An immediate sync runs to catch up any change that BGG missed while it was down.
+- When BGG is restored, all features re-enable without a page refresh. A sync or refresh run that stopped because BGG was unavailable is retried by the jobs service.
 - The collection always loads from the local PostgreSQL database, whether BGG is available or not.
 
-### Background sync
+### Sync and refresh jobs
 
-The background sync runs on start and every 6 hours (`Bgg:SyncIntervalHours`). The **Sync BGG** button in the header starts the same differential sync at once. See [Home](Home).
+The jobs service runs two recurring jobs. Both run on the BGG queue, one BGG job at a time.
+
+- `bgg-sync` compares your collection with your BGG collection. It runs on `Sync:Schedule` (default `0 4 * * *` UTC), and when you click **Sync BGG**. It is scheduled only when `Bgg:Username` is set.
+- `bgg-refresh` reads the stored BGG games again, 20 games in each BGG call. It runs on `Refresh:Schedule` (default `30 4 * * *` UTC). A game published in the current year or the two years before is due every 7 days, and an older game every 30 days. It stores a history snapshot when the rating, weight, rating count or rank changes. It is scheduled only when `Bgg:BearerToken` is set.
+
+A run missed while the jobs service was off starts once when the service starts. A run stops when BGG is unavailable and is retried later. Each run writes a record to the `bgg_job_log` table, and the status panel in the web UI reads these records.
 
 ### Collection writes
 

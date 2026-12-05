@@ -140,3 +140,24 @@ Version 2.3.0 adds DbGate, a web database client, as a new `bgci-dbgate` contain
 3. Run `docker compose pull`. It fetches the DbGate image and the newer `:latest` app images. `docker compose up -d` does not fetch a newer `:latest` when a local copy exists.
 4. Run `docker compose up -d`. This starts the new `bgci-dbgate` container.
 5. No data is lost. The `bgci-pgdata` and `bgci-jobs-pgdata` volumes are not changed.
+
+### Upgrading to 2.4.0
+
+Version 2.4.0 keeps BoardGameGeek data up to date. The jobs service now runs the collection sync, and a new daily job refreshes the stored games. Each game from BGG shows its rating count and keeps a history of its BGG values. The header shows the status of both jobs.
+
+1. Replace `docker-compose.yml` with the file from the new release.
+2. Optional: set `BGG_SYNC_SCHEDULE` (default `0 4 * * *`) and `BGG_REFRESH_SCHEDULE` (default `30 4 * * *`) in `.env`. Both are cron schedules in UTC. Compare `.env` with the new `env.example`.
+3. Run `docker compose pull`. Every Box Dragon image in the compose file uses a `:latest` tag, and `docker compose up -d` does not fetch a newer `:latest` when a local copy exists.
+4. Run `docker compose up -d`. The database changes apply on start.
+5. No data is lost. The `bgci-pgdata` and `bgci-jobs-pgdata` volumes are kept.
+
+What changes after the upgrade:
+
+- The collection sync no longer runs on start, every 6 hours, or when BGG comes back. It runs once a day on `BGG_SYNC_SCHEDULE`, and when you click **Sync BGG**. The setting `Bgg:SyncIntervalHours` is removed.
+- The refresh reads your BGG games again from BGG. A game published in the current year or the two years before is due every 7 days. An older game is due every 30 days. On the first run, every BGG game is due.
+- The refresh overwrites the stored BGG values of a game, such as rating, weight, play time and description. Games that came from BGG cannot be edited.
+- A game that you added before 2.4.0 shows its rating count only after the first refresh. A game whose values the refresh changes then reads `Updated from BGG` with the date.
+- The history of a game that you added before 2.4.0 starts at the first refresh that changes its rating, weight, rating count or rank. Earlier values are not filled in.
+- The collection sync needs `BGG_USERNAME`. The refresh needs `BGG_BEARER_TOKEN`. Without the value, that job is not scheduled.
+
+To run the first refresh without waiting for the schedule, open the jobs dashboard, go to Recurring Jobs, select `bgg-refresh`, and choose Trigger now.

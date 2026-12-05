@@ -24,6 +24,8 @@ Used as `.env` for the release install, and as `.env.prod` for `docker-compose.p
 | `BGG_BEARER_TOKEN` | BGG API bearer token. Without it, BGG search is disabled. See [BGG setup](BGG-setup). | empty |
 | `BGG_USERNAME` | BGG username for collection sync. | empty |
 | `BGG_PASSWORD` | BGG password. The jobs service signs in to BGG with it to add and remove games in your BGG collection. | empty |
+| `BGG_SYNC_SCHEDULE` | Cron schedule of the daily collection sync, in UTC. | `0 4 * * *` |
+| `BGG_REFRESH_SCHEDULE` | Cron schedule of the daily refresh of stored BGG games, in UTC. | `30 4 * * *` |
 | `BGCI_WEB_PORT` | Host port of the web UI. Change it if 15000 is in use. | `15000` |
 | `BGCI_JOBS_DASHBOARD_PORT` | Host port of the jobs dashboard. It listens on 127.0.0.1 only. | `15003` |
 | `BGCI_DBGATE_PORT` | Host port of DbGate, the web database client. It listens on 127.0.0.1 only. | `15004` |
@@ -103,7 +105,8 @@ The API and the jobs service read these keys. In Docker, the compose files set t
 | `Bgg:BearerToken` | BGG API bearer token. Without it, BGG search is disabled. Needs approval at [boardgamegeek.com/applications](https://boardgamegeek.com/applications). | empty | API, jobs service |
 | `Bgg:Username` | BGG username for collection sync. | empty | API, jobs service |
 | `Bgg:Password` | BGG password. The jobs service signs in with it to add and remove games in your BGG collection. Without it, those writes fail. | empty | jobs service |
-| `Bgg:SyncIntervalHours` | Hours between automatic syncs with BGG. | `6` | API |
+| `Sync:Schedule` | Cron schedule of the collection sync, in UTC. | `0 4 * * *` | jobs service |
+| `Refresh:Schedule` | Cron schedule of the refresh, in UTC. | `30 4 * * *` | jobs service |
 | `Bgg:BaseUrl` | Base address of BGG. The QA stack points it at mock BGG. The prod and dev stacks leave it unset. | `https://boardgamegeek.com/` | API, jobs service |
 | `BggTestAccount:Username` | Username of the test account. | empty | jobs service |
 | `BggTestAccount:Password` | Password of the test account. | empty | jobs service |

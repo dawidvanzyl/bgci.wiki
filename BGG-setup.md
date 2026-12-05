@@ -12,8 +12,8 @@ An add to your BGG collection also needs the token. With a blank token, the add 
 
 `BGG_USERNAME` and `BGG_PASSWORD` are optional. They turn on collection sync and write-back.
 
-- The API reads `Bgg:Username` and `Bgg:BearerToken` for search and sync.
-- The jobs service reads `Bgg:Username`, `Bgg:Password` and `Bgg:BearerToken`. It signs in to BGG with the password to add and remove games.
+- The API reads `Bgg:Username` and `Bgg:BearerToken` for search and to offer the sync.
+- The jobs service reads `Bgg:Username`, `Bgg:Password` and `Bgg:BearerToken`. It runs the sync and the refresh, and signs in to BGG with the password to add and remove games.
 - The API holds no BGG password and never calls BGG to write.
 
 ## Without BGG

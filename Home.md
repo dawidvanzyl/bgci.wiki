@@ -8,27 +8,53 @@ The repository, the images, the containers, the volumes and the commands keep th
 
 ## Features
 
-Box Dragon lets you:
+The web UI uses a design named Shelf. It has four tabs: **Shelf**, **Find**, **Pulse** and **Charts**. Each game also has its own page, with its own address. On a screen 600 px wide or less, the web UI uses a phone layout with the tabs at the bottom.
 
-- **Search BGG.** Type a game name, pick from the live BGG search results, and import the full details in one click. The details are the cover art, player count, play time, rating, categories and mechanics.
-- **Add manually.** Fill in a form yourself if you prefer not to use BGG.
-- **Manage your collection.** View all your games as a card grid, edit any detail, or remove games.
-- **Filter.** Search and filter your collection by name, category or mechanic.
-- **Switch view modes.** Choose from five display modes (large, medium, small, list, details). The choice persists across sessions.
-- **Sort your collection.** Sort on many levels by name, year, rating, player count or play time. The sort persists across sessions.
-- **Sync with BGG.** BGG is the source of truth for your owned games. Box Dragon syncs your collection once a day, including owned expansions, and refreshes the stored details of your BGG games. When you add or remove a game in the web UI, Box Dragon writes the change back to BGG. When a BGG username is configured, a manual **Sync BGG** button is in the header.
-- **Track expansions.** Each game has an Expansions tab. There you add owned expansions from a BGG list of known expansions, from a BGG search, or by hand. Expansion count badges show on the game cards. The main grid hides expansions, and they show only inside their parent game.
-- **Detect BGG availability.** Box Dragon checks all the time whether BGG is reachable. If BGG is unavailable, Box Dragon disables the BGG features and shows a status banner. Your collection continues to load from the local database. When BGG is back, all features return without a page refresh.
+### Shelf tab
 
-### Info button and manual sync
+The Shelf shows your collection as covers or as a list.
 
-A game that came from BGG shows an **Info** button in place of Edit. The button opens a read-only modal with all game details and a direct link to the BGG page of the game.
+- A base game shows how many expansions it has and flags the ones with a problem. You can open its family in place.
+- You can show base games, opened families or expansions. The expansions are grouped by base game. The phone layout has **Games** and **Expansions** tabs.
+- You can search by name, and filter by players, play time, source and weight level.
+- You can sort by name, highest rating, heaviest, recently added or problems first.
+- A flag or a dot marks a game that failed to reach BGG, waits to be sent or has old BGG values. The desktop layout also flags a game added by hand.
 
-When `BGG_USERNAME` is configured, a **Sync BGG** button shows in the header. The button queues a differential sync against your BGG collection. It is the same job that runs daily in the jobs service.
+The browser keeps your view, sort and filter choices.
 
-### Sync status and history
+### Game page
 
-A status button in the header shows the last collection sync. It opens a panel with the last sync, the last refresh and the recent errors. A game that came from BGG shows its rating count, and its Info view has a **History** tab with the changes of its rating, weight, rating count and rank.
+A game page shows the cover, year, designers, rating, weight, players, play time and BGG status of the game.
+
+- A game from BGG has a **History** section for its rating, weight, rating count and rank. **All** shows the metrics together on one time axis. You can also show one metric at a time, with a table. An expansion has no rank history.
+- A base game from BGG lists its known BGG expansions. You add the ones you own from this list.
+- You can edit a game that you added by hand. A game from BGG is read-only.
+- You can remove a game. When you remove a base game, its expansions are removed too.
+
+### Find tab
+
+- Search [BoardGameGeek](https://boardgamegeek.com) and add a game in one tap. Box Dragon imports the details of the game, such as cover art, player count, play time, rating and weight.
+- Add a game by hand, with its name, year, play time, player count and weight.
+
+### Pulse tab
+
+The Pulse tab shows the health of the [sync and refresh jobs](Architecture#sync-and-refresh-jobs):
+
+- The state, last run and next run of each job.
+- A **Sync now** button, when a BGG bearer token and a BGG username are configured. It queues the same differential sync that the jobs service runs daily.
+- A list of what needs attention: games that failed to reach BGG, wait to be sent or have old BGG values, and jobs with a problem.
+- A link to the jobs dashboard.
+
+The tab shows the number of open problems.
+
+### Charts tab
+
+The Charts tab shows the latest rating and rank changes of up to 10 games, and the number of games at each weight level.
+
+### BoardGameGeek
+
+- **Sync with BGG.** BGG is the source of truth for your owned games. Box Dragon syncs your collection once a day, including owned expansions, and refreshes the stored details of your BGG games. When you add or remove a game in the web UI, Box Dragon writes the change back to BGG.
+- **Detect BGG availability.** Box Dragon checks whether BGG is reachable. If BGG is unavailable, Box Dragon turns off BGG search and sync and shows a banner. Your collection continues to load from the local database. When BGG is back, these features return without a page refresh.
 
 ## Pages
 

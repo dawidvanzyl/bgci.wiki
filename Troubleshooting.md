@@ -5,12 +5,15 @@
 Box Dragon checks all the time whether BGG is reachable. When BGG is unavailable:
 
 - BGG search is disabled.
-- The sync button is disabled.
-- The "View on BGG" badge links are deactivated.
-- A status banner shows.
+- The **Sync now** button on the Pulse tab is disabled.
+- A banner shows.
 - The collection still loads from the local PostgreSQL database.
 
-You do not need to do anything. Box Dragon polls BGG every 2 minutes while it is down. When BGG is back, all features re-enable without a page refresh, and the jobs service retries a sync or refresh run that stopped. If its retries are used up, the next scheduled run catches up. You can also click **Sync BGG**. See [Architecture](Architecture).
+You do not need to do anything. Box Dragon polls BGG every 2 minutes while it is down. When BGG is back, all features re-enable without a page refresh, and the jobs service retries a sync or refresh run that stopped. If its retries are used up, the next scheduled run catches up. You can also click **Sync now** on the Pulse tab. See [Architecture](Architecture).
+
+## The jobs dashboard link does not open
+
+The web UI links to `http://localhost:15003` unless you set another address. If your jobs dashboard uses another port, set the address. See [Jobs dashboard link](Installation#jobs-dashboard-link). The dashboard listens on 127.0.0.1 only, so the link does not open from another machine.
 
 ## Cloudflare challenge
 

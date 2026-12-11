@@ -20,6 +20,7 @@ docker compose --env-file .env.dev --profile dev up --build -d
 
 - Open `http://localhost:15200` (`DEV_WEB_PORT` changes the port).
 - The jobs dashboard is at `http://localhost:15203` (`DEV_JOBS_DASHBOARD_PORT` changes the port). It listens on 127.0.0.1 only.
+- The links to the jobs dashboard in the web UI point at port 15003, not at the dev port. To change them, set `window.JOBS_DASHBOARD_URL` as in [Jobs dashboard link](Installation#jobs-dashboard-link), with the service `bgci-dev-api`. A local `frontend/public/config.js` is not copied into the image.
 - DbGate is at `http://localhost:15204` (`DEV_DBGATE_PORT` changes the port). It listens on 127.0.0.1 only.
 - To run only the database, for running the API from source, name the service: `docker compose --env-file .env.dev --profile dev up -d bgci-dev-db`. It listens on host port `DEV_DB_PORT` (default 15202), on the loopback address 127.0.0.1 only, so other machines on your network cannot reach it.
 - The data stays in the `bgci-dev-data` volume until you run `docker compose --env-file .env.dev --profile dev down -v`.
@@ -53,7 +54,7 @@ npm run dev
 
 The app is available at `http://localhost:5173`.
 
-`public/config.js` is not used for local development. The built-in proxy of the Vite dev server handles API routing. The `config.js` mechanism still works if you need it. Create `frontend/public/config.js` (git-ignored) with `window.API_OVERRIDE = 'http://localhost:5074/api'`.
+You need no `config.js` for local development. The built-in proxy of the Vite dev server handles API routing. To change a default, create `frontend/public/config.js` (git-ignored). `frontend/public/config.js.example` lists the values: `window.API_OVERRIDE` sets the address of the API, and `window.JOBS_DASHBOARD_URL` sets the address of the jobs dashboard.
 
 ## DbGate in each stack
 

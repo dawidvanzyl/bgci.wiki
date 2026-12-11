@@ -127,6 +127,16 @@ environment:
   - Database__Password=${DB_PASSWORD}
 ```
 
+## Web UI settings
+
+The web UI reads optional settings from the file `/config.js`. These are not environment variables. The published images hold no `config.js`, so every setting has its default.
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `window.JOBS_DASHBOARD_URL` | Address of the jobs dashboard in the links of the web UI. | `http://localhost:15003` |
+
+To set a value in Docker, see [Jobs dashboard link](Installation#jobs-dashboard-link). For local development, see [Development](Development).
+
 ## Example settings files
 
 `appsettings.json` (production and Docker):

@@ -58,7 +58,7 @@ A dedicated lightweight background service monitors BGG reachability at runtime:
 - It probes BGG at once on start, before the API serves the first request.
 - It polls every **2 minutes** while BGG is unavailable. This finds a recovery fast.
 - It polls every **15 minutes** while BGG is available. This keeps the load low.
-- When BGG becomes unavailable, BGG search is disabled, the sync button is disabled, the "View on BGG" badge links are deactivated, and a status banner shows.
+- When BGG is unavailable, BGG search is disabled, the **Sync now** button on the Pulse tab is disabled, and a banner shows.
 - When BGG is restored, all features re-enable without a page refresh. A sync or refresh run that stopped because BGG was unavailable is retried by the jobs service.
 - The collection always loads from the local PostgreSQL database, whether BGG is available or not.
 
@@ -66,10 +66,10 @@ A dedicated lightweight background service monitors BGG reachability at runtime:
 
 The jobs service runs two recurring jobs. Both run on the BGG queue, one BGG job at a time.
 
-- `bgg-sync` compares your collection with your BGG collection. It runs on `Sync:Schedule` (default `0 4 * * *` UTC), and when you click **Sync BGG**. It is scheduled only when `Bgg:Username` is set.
+- `bgg-sync` compares your collection with your BGG collection. It runs on `Sync:Schedule` (default `0 4 * * *` UTC), and when you click **Sync now** on the Pulse tab. It is scheduled only when `Bgg:Username` is set.
 - `bgg-refresh` reads the stored BGG games again, 20 games in each BGG call. It runs on `Refresh:Schedule` (default `30 4 * * *` UTC). A game published in the current year or the two years before is due every 7 days, and an older game every 30 days. It stores a history snapshot when the rating, weight, rating count or rank changes. It is scheduled only when `Bgg:BearerToken` is set.
 
-A run missed while the jobs service was off starts once when the service starts. A run stops when BGG is unavailable and is retried later. Each run writes a record to the `bgg_job_log` table, and the status panel in the web UI reads these records.
+A run missed while the jobs service was off starts once when the service starts. A run stops when BGG is unavailable and is retried later. Each run writes a record to the `bgg_job_log` table, and the Pulse tab reads these records.
 
 ### Collection writes
 
@@ -77,7 +77,7 @@ BGG has no public API for writing to a collection. The BGG website writes throug
 
 How it works:
 
-- When you add a game from BGG, the API saves it at once with the BGG status `pending` and queues an add job. When you remove a game, the API deletes it at once and queues a remove job. The jobs service runs one job at a time, in order. A failed job retries twice (see the test account rule below). After the third failed attempt the game shows the `Failed` mark, or the remove job stays in the Failed list of the jobs dashboard, where you can requeue it.
+- When you add a game from BGG, the API saves it at once with the BGG status `pending` and queues an add job. When you remove a game, the API deletes it at once and queues a remove job. The jobs service runs one job at a time, in order. A failed job retries twice (see the test account rule below). After the third failed attempt the game shows the `Failed` flag, or the remove job stays in the Failed list of the jobs dashboard, where you can requeue it.
 - Every finished job writes one record to the `bgg_job_log` table of the jobs database.
 - The jobs service signs in with `POST /login/api/v1`, using `Bgg:Username` and `Bgg:Password`. It keeps the session cookies in memory, so a restart needs a new login.
 - It adds a game with `POST /api/collectionitem` and removes one with `DELETE /api/collectionitem/{collId}`.
@@ -86,7 +86,7 @@ How it works:
 - If BGG answers 401 or 403, the jobs service signs in again once and repeats the write.
 - If BGG answers with a Cloudflare challenge page, the write fails and the error names the step. See [Troubleshooting](Troubleshooting).
 - One write has a limit of 60 seconds.
-- If a write fails, the local change stays. A failed add shows the `Failed` mark on the game.
+- If a write fails, the local change stays. A failed add shows the `Failed` flag on the game.
 - With no username or password, the job fails.
 - The jobs service serves two accounts. Your own account is `owner`, and the API always queues its writes for it. The `test` account is only for the live BGG write test. A write request for the test account is refused, before any BGG call, unless its username is in `test-data/bgg-live-test-accounts.json`. See [BGG setup](BGG-setup).
 - A job for the test account whose login BGG rejects is not retried, because repeated rejected logins can lock the account. Every other failed job retries twice.

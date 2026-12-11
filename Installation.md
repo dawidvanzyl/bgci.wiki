@@ -68,6 +68,33 @@ docker compose down
 | 15003 | Jobs dashboard | `BGCI_JOBS_DASHBOARD_PORT` | Listens on 127.0.0.1 only. The dashboard has no login, so only this machine can open it. |
 | 15004 | DbGate, a web database client | `BGCI_DBGATE_PORT` | Listens on 127.0.0.1 only. DbGate has no login, so only this machine can open it. It opens with the collection database and the jobs database already connected. |
 
+## Jobs dashboard link
+
+The web UI links to the jobs dashboard from the Pulse tab and from the page of a game that failed to reach BGG. The link points at `http://localhost:15003`. It does not follow `BGCI_JOBS_DASHBOARD_PORT`. If you use another port, set the address yourself. This step is optional.
+
+The dashboard listens on 127.0.0.1 only. So the link opens only in a browser on the machine that runs the stack.
+
+1. Create the file `config.js` in the folder of `docker-compose.yml`, with your port:
+
+   ```js
+   window.JOBS_DASHBOARD_URL = 'http://localhost:16003';
+   ```
+
+2. Create the file `docker-compose.override.yml` in the same folder:
+
+   ```yaml
+   services:
+     bgci-api:
+       volumes:
+         - ./config.js:/app/wwwroot/config.js:ro
+   ```
+
+3. Run `docker compose up -d`, then reload the page. Docker Compose reads the override file by itself.
+
+Create `config.js` before you start the stack. If the file is missing, Docker creates a folder with that name. After you change the file, run `docker compose restart bgci-api` and reload the page.
+
+If you run the prod stack from the repository, name the override file `docker-compose.prod.override.yml`, so that the dev and QA stacks do not read it. Docker Compose does not read it by itself. Add `-f docker-compose.prod.override.yml` after `-f docker-compose.prod.yml` in every `docker compose` command.
+
 ## Run the prod stack from the repository
 
 The repository has the file `docker-compose.prod.yml`. It runs the same stack from the published images, with its own env file. Copy `.env.prod.example` to `.env.prod`. Set `DB_PASSWORD`, `JOBS_DB_PASSWORD` and your BGG credentials. Then run:
@@ -161,3 +188,30 @@ What changes after the upgrade:
 - The collection sync needs `BGG_USERNAME`. The refresh needs `BGG_BEARER_TOKEN`. Without the value, that job is not scheduled.
 
 To run the first refresh without waiting for the schedule, open the jobs dashboard, go to Recurring Jobs, select `bgg-refresh`, and choose Trigger now.
+
+### Upgrading to 3.0.0
+
+Version 3.0.0 replaces the web UI with a new design named Shelf. The API, the jobs service, the databases, the compose file and the env variables do not change. No configuration step is needed.
+
+1. Run `docker compose pull`. Every Box Dragon image in the compose file uses a `:latest` tag, and `docker compose up -d` does not fetch a newer `:latest` when a local copy exists.
+2. Run `docker compose up -d`.
+3. No data is lost. The `bgci-pgdata` and `bgci-jobs-pgdata` volumes are not changed.
+4. Optional: if `BGCI_JOBS_DASHBOARD_PORT` is not 15003, set `window.JOBS_DASHBOARD_URL`, so that the link to the jobs dashboard works. See [Jobs dashboard link](#jobs-dashboard-link).
+
+Where things are now:
+
+- The web UI has four tabs: Shelf, Find, Pulse and Charts. Each game has its own page. See [Home](Home).
+- The BGG search box and the **Add Manually** button in the header are now on the Find tab.
+- The **Sync BGG** button and the sync status in the header are now on the Pulse tab. The button is named **Sync now**. Earlier upgrade notes on this page describe the older web UI.
+- The Info view, the edit form, the Expansions tab and the History tab are now on the page of each game.
+
+What works differently:
+
+- The five view modes are now two views, Covers and List. Your saved view mode and sort order are not carried over.
+- You sort on one level only. You cannot sort by year, player count or play time. You can filter by player count and play time.
+- The search on the Shelf matches the name only. It no longer matches categories, mechanics, designers, artists, publishers or subdomains.
+- The game page does not show the description, categories, mechanics, artists, publishers, subdomains, minimum age or best player count. It has no link to BoardGameGeek. The stored values are not deleted.
+- The forms to add and edit a game have six fields: name, year, play time, minimum players, maximum players and weight. An edit keeps the other stored values.
+- You can no longer add an expansion by hand under a base game, or search BGG for one from the base game. Add an owned expansion from the list of known expansions on the page of the base game. An expansion that you add on the Find tab is not linked to a base game.
+- When you remove a base game, its expansions are removed too. This includes removing the BGG expansions from your BGG collection.
+- An expansion whose base game you removed before 3.0.0 was hidden. It now shows on the Shelf.
